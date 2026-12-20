@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WarmthLink — Winter Shelter & Donation Finder</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { margin: 0; background: #f0f6fc; color: #1e293b; }
+    header { background: linear-gradient(135deg, #0f172a, #1d4ed8); color: white; padding: 2rem 1rem; text-align: center; }
+    header h1 { margin: 0; font-size: 2rem; }
+    header p { margin: 0.5rem 0 0; opacity: 0.9; }
+    .container { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    .controls { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .btn { padding: 0.6rem 1rem; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; background: #e2e8f0; color: #1e293b; }
+    .btn.active, .btn:hover { background: #1d4ed8; color: white; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .card { background: white; padding: 1.25rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .tag { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 99px; background: #dbeafe; color: #1d4ed8; margin-bottom: 0.5rem; }
+    .card h3 { margin: 0.25rem 0; }
+    .card p { margin: 0.25rem 0; font-size: 0.9rem; color: #475569; }
+    form { background: white; padding: 1.5rem; border-radius: 12px; margin-top: 2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    form h2 { margin-top: 0; }
+    input, select { width: 100%; padding: 0.7rem; margin: 0.4rem 0 1rem; border: 1px solid #cbd5e1; border-radius: 8px; }
+    .submit-btn { background: #1d4ed8; color: white; width: 100%; padding: 0.8rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>❄️ WarmthLink</h1>
+    <p>Serverless Winter Shelter, Blanket Drive & Community Support Directory (Powered by AWS)</p>
+  </header>
+
+  <div class="container">
+    <div class="controls">
+      <button class="btn active" onclick="filterItems('All', this)">All</button>
+      <button class="btn" onclick="filterItems('Shelter', this)">Night Shelters</button>
+      <button class="btn" onclick="filterItems('Donation', this)">Clothing Drives</button>
+      <button class="btn" onclick="filterItems('Food', this)">Warm Meals</button>
+    </div>
+
+    <div class="grid" id="listingGrid"></div>
+
+    <form id="addForm">
+      <h2>+ Add a Winter Shelter or Donation Drive</h2>
+      <input type="text" id="title" placeholder="Name (e.g., Central Station Night Shelter)" required />
+      <select id="category">
+        <option value="Shelter">Night Shelter</option>
+        <option value="Donation">Clothing Drive</option>
+        <option value="Food">Warm Meals</option>
+      </select>
+      <input type="text" id="location" placeholder="City / Area (e.g., Chennai - Egmore)" required />
+      <input type="text" id="contact" placeholder="Contact / Timings (e.g., Open 7 PM - 7 AM)" required />
+      <button type="submit" class="submit-btn">Publish to WarmthLink</button>
+    </form>
+  </div>
+
+  <script>
+    const listings = [
+      { title: "City Care Night Shelter", category: "Shelter", location: "Central Railway Area", contact: "Open 6 PM – 8 AM | Free Bedding" },
+      { title: "Winter Blanket & Sweater Drive", category: "Donation", location: "Community Hall, Main Road", contact: "Drop-off: 10 AM – 6 PM" },
+      { title: "Warm Soup & Meal Kitchen", category: "Food", location: "Bus Stand East Gate", contact: "Daily 7 PM – 9:30 PM" }
+    ];
+
+    function render(filter = "All") {
+      const grid = document.getElementById("listingGrid");
+      grid.innerHTML = "";
+      listings
+        .filter(item => filter === "All" || item.category === filter)
+        .forEach(item => {
+          grid.innerHTML += `
+            <div class="card">
+              <span class="tag">${item.category}</span>
+              <h3>${item.title}</h3>
+              <p><strong>Location:</strong> ${item.location}</p>
+              <p><strong>Details:</strong> ${item.contact}</p>
+            </div>`;
+        });
+    }
+
+    function filterItems(cat, btn) {
+      document.querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      render(cat);
+    }
+
+    document.getElementById("addForm").addEventListener("submit", e => {
+      e.preventDefault();
+      listings.unshift({
+        title: document.getElementById("title").value,
+        category: document.getElementById("category").value,
+        location: document.getElementById("location").value,
+        contact: document.getElementById("contact").value
+      });
+      e.target.reset();
+      render("All");
+    });
+
+    render();
+  </script>
+</body>
+</html>
